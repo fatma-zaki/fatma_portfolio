@@ -41,7 +41,21 @@ const PENDING_PATH = /^public\/[A-Za-z0-9_-]+\/[a-z0-9-]+\.(png|jpe?g|webp|gif|s
 export const storageMode = (): StorageMode =>
   !isDev || process.env.ADMIN_STORAGE === "github" ? "github" : "local";
 
-export const githubBranch = () => process.env.GITHUB_BRANCH || "master";
+/** Env values are often pasted with quotes, spaces or a trailing slash. */
+const cleanEnv = (value: string | undefined) => value?.trim().replace(/^["']|["']$/g, "").trim() ?? "";
+
+export const githubBranch = () => cleanEnv(process.env.GITHUB_BRANCH).replace(/^refs\/heads\//, "") || "master";
+
+/**
+ * `owner/name`, also accepting the forms people paste: the GitHub URL,
+ * the clone URL (with .git), or `github.com/owner/name`.
+ */
+export const githubRepo = () =>
+  cleanEnv(process.env.GITHUB_REPO)
+    .replace(/^(https?:\/\/)?(www\.)?github\.com\//i, "")
+    .replace(/^git@github\.com:/i, "")
+    .replace(/\.git$/i, "")
+    .replace(/^\/+|\/+$/g, "");
 
 const stringify = (data: ProjectsData) => JSON.stringify(data, null, 2) + "\n";
 
@@ -172,10 +186,16 @@ export async function readImage(src: string): Promise<Response> {
 /* ----------------------------------------------------------------- github */
 
 function githubConfig() {
-  const token = process.env.GITHUB_TOKEN;
-  const repo = process.env.GITHUB_REPO;
+  const token = cleanEnv(process.env.GITHUB_TOKEN);
+  const repo = githubRepo();
   if (!token || !repo) {
     throw new StorageError("GitHub storage isn't configured — set GITHUB_TOKEN and GITHUB_REPO.", 503);
+  }
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
+    throw new StorageError(
+      `GITHUB_REPO should look like "owner/name", e.g. "fatma-zaki/fatma_portfolio" — got "${repo}".`,
+      503,
+    );
   }
   return { token, repo };
 }
@@ -210,7 +230,7 @@ async function gh<T = unknown>(
       res.status === 401 || res.status === 403
         ? " — check GITHUB_TOKEN and that it has Contents: read & write on this repo"
         : res.status === 404
-          ? " — check GITHUB_REPO and GITHUB_BRANCH"
+          ? ` — looked for repo "${githubRepo()}" on branch "${githubBranch()}". Check GITHUB_REPO and GITHUB_BRANCH (for a private repo, also that the token has access to it)`
           : "";
     throw new StorageError(`GitHub ${res.status}${hint}. ${detail.slice(0, 200)}`, 502);
   }

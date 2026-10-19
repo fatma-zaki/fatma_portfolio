@@ -33,6 +33,7 @@ import type {
   Screenshot,
 } from "@/data/projects";
 import { cn } from "@/lib/utils";
+import { DialogProvider, useDialogs } from "./Dialogs";
 
 type ListKey = keyof ProjectsData;
 type Selection = { list: ListKey; index: number } | null;
@@ -174,13 +175,51 @@ interface LoadResponse {
   auth: boolean;
 }
 
+/**
+ * Problems worth stopping a save for. `blocking` ones the server would reject;
+ * `warnings` are allowed but probably unintended.
+ */
+function review(data: ProjectsData) {
+  const blocking: { text: string; list: ListKey; index: number }[] = [];
+  const warnings: string[] = [];
+  const seen = new Set<string>();
+  (["projects", "archivedProjects"] as ListKey[]).forEach((list) =>
+    data[list].forEach((p, index) => {
+      const name = p.title || "Untitled project";
+      if (!p.title) blocking.push({ text: "A project has no title.", list, index });
+      else if (!p.id) blocking.push({ text: `“${name}” has no ID.`, list, index });
+      else if (seen.has(p.id)) blocking.push({ text: `Two projects use the ID “${p.id}”.`, list, index });
+      seen.add(p.id);
+      if (list === "archivedProjects") return;
+      const missing = [
+        !p.category && "category",
+        !p.description && "description",
+        !p.techStack.length && "tech stack",
+      ].filter(Boolean);
+      if (missing.length) warnings.push(`${name}: no ${missing.join(", ")}`);
+    }),
+  );
+  return { blocking, warnings };
+}
+
 export function ProjectsDashboard() {
+  return (
+    <DialogProvider>
+      <Dashboard />
+    </DialogProvider>
+  );
+}
+
+function Dashboard() {
+  const { confirm, notify } = useDialogs();
   const [data, setData] = useState<ProjectsData | null>(null);
   const [meta, setMeta] = useState<Omit<LoadResponse, "data"> | null>(null);
   const [saved, setSaved] = useState<string>("");
   const [selection, setSelection] = useState<Selection>(null);
-  const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string; href?: string } | null>(null);
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
+  /** Guards against a second save (e.g. Ctrl+S) while the first is still deciding. */
+  const savingRef = useRef(false);
   /** Ids typed by hand stop following the title. */
   const [idLocked, setIdLocked] = useState(true);
   /** GitHub uploads staged as blobs, committed with the next save. */
@@ -196,7 +235,7 @@ export function ProjectsDashboard() {
         setSaved(JSON.stringify(d));
         if (d.projects.length) setSelection({ list: "projects", index: 0 });
       })
-      .catch((e) => setStatus({ kind: "error", text: `Couldn't load projects — ${(e as Error).message}` }));
+      .catch((e) => setLoadError(`Couldn't load projects — ${(e as Error).message}`));
   }, []);
 
   const upload = useCallback(
@@ -230,18 +269,45 @@ export function ProjectsDashboard() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const flash = (kind: "ok" | "error", text: string, href?: string) => {
-    setStatus({ kind, text, href });
-    // Commit links stay up until dismissed by the next action.
-    if (kind === "ok" && !href) setTimeout(() => setStatus(null), 2500);
-  };
-
   const save = useCallback(async () => {
-    if (!data || !meta || saving) return;
+    if (!data || !meta || savingRef.current || JSON.stringify(data) === saved) return;
     const clean: ProjectsData = {
       projects: data.projects.map(normalize),
       archivedProjects: data.archivedProjects.map(normalize),
     };
+
+    const { blocking, warnings } = review(clean);
+    if (blocking.length) {
+      setSelection({ list: blocking[0].list, index: blocking[0].index });
+      notify({ kind: "error", text: `Can't save yet — ${blocking[0].text}` });
+      return;
+    }
+
+    savingRef.current = true;
+    if (
+      warnings.length &&
+      !(await confirm({
+        tone: "warning",
+        title: "Some details are missing",
+        message: (
+          <>
+            <ul className="list-disc space-y-1 pl-5">
+              {warnings.slice(0, 5).map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+              {warnings.length > 5 && <li>…and {warnings.length - 5} more</li>}
+            </ul>
+            <p className="mt-3">These cards will show up with gaps on the site.</p>
+          </>
+        ),
+        confirmLabel: "Save anyway",
+        cancelLabel: "Keep editing",
+      }))
+    ) {
+      savingRef.current = false;
+      return;
+    }
+
     setSaving(true);
     try {
       const result = await api<{ version: string; commitUrl?: string }>("/api/admin/projects", {
@@ -254,19 +320,36 @@ export function ProjectsDashboard() {
       setData(clean);
       setSaved(JSON.stringify(clean));
       if (result.commitUrl) {
-        flash("ok", "Committed — the live site updates in about a minute.", result.commitUrl);
+        notify({
+          kind: "success",
+          text: "Committed — the live site updates in about a minute.",
+          href: result.commitUrl,
+          hrefLabel: "View commit",
+        });
       } else {
-        flash("ok", "Saved — the site reloads with your changes");
+        notify({ kind: "success", text: "Saved — the site reloads with your changes." });
       }
     } catch (e) {
-      flash("error", (e as Error).message);
+      notify({ kind: "error", text: (e as Error).message });
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
-  }, [data, meta, saving]);
+  }, [data, meta, saved, confirm, notify]);
 
   const logout = async () => {
-    if (dirty && !confirm("You have unsaved changes. Sign out anyway?")) return;
+    if (
+      dirty &&
+      !(await confirm({
+        tone: "warning",
+        title: "Sign out without saving?",
+        message: "Your unsaved changes will be lost.",
+        confirmLabel: "Sign out",
+        cancelLabel: "Stay",
+      }))
+    ) {
+      return;
+    }
     await fetch("/api/admin/login", { method: "DELETE" });
     window.location.href = "/admin/login";
   };
@@ -333,12 +416,26 @@ export function ProjectsDashboard() {
     setSelection({ list: to, index: data[to].length });
   };
 
-  const remove = (list: ListKey, index: number) => {
+  const remove = async (list: ListKey, index: number) => {
     if (!data) return;
     const p = data[list][index];
-    if (!confirm(`Delete “${p.title || "Untitled"}”? Its images stay in /public.`)) return;
-    setData({ ...data, [list]: data[list].filter((_, i) => i !== index) });
+    const name = p.title || "Untitled project";
+    const ok = await confirm({
+      tone: "danger",
+      title: `Delete “${name}”?`,
+      message: (
+        <>
+          It&apos;s removed from the dashboard now and from the site when you save. Its images stay in{" "}
+          <code className="font-tech text-xs text-gold-ink">/public</code>.
+          {list === "projects" && " To just hide it, use Archive instead."}
+        </>
+      ),
+      confirmLabel: "Delete project",
+    });
+    if (!ok) return;
+    setData((d) => d && { ...d, [list]: d[list].filter((_, i) => i !== index) });
     setSelection(null);
+    notify({ kind: "info", text: `“${name}” deleted — save to apply.` });
   };
 
   const duplicateId = useMemo(() => {
@@ -351,24 +448,10 @@ export function ProjectsDashboard() {
   if (!data || !meta) {
     return (
       <Shell>
-        <p className={cn("p-10", status ? "text-danger" : "text-secondary")}>{status?.text ?? "Loading projects…"}</p>
+        <p className={cn("p-10", loadError ? "text-danger" : "text-secondary")}>{loadError || "Loading projects…"}</p>
       </Shell>
     );
   }
-
-  const statusLine = status && (
-    <>
-      {status.text}
-      {status.href && (
-        <>
-          {" "}
-          <a href={status.href} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-            View commit
-          </a>
-        </>
-      )}
-    </>
-  );
 
   return (
     <AdminContext.Provider value={{ github, upload, previews }}>
@@ -381,14 +464,6 @@ export function ProjectsDashboard() {
             </p>
             <h1 className="font-display text-lg text-primary">Projects dashboard</h1>
           </div>
-          {status && (
-            <p
-              role="status"
-              className={cn("hidden max-w-md text-sm sm:block", status.kind === "ok" ? "text-success" : "text-danger")}
-            >
-              {statusLine}
-            </p>
-          )}
           <a
             href="/#projects"
             target="_blank"
@@ -417,11 +492,6 @@ export function ProjectsDashboard() {
             </button>
           )}
         </div>
-        {status && (
-          <p className={cn("px-4 pb-2 text-sm sm:hidden", status.kind === "ok" ? "text-success" : "text-danger")}>
-            {statusLine}
-          </p>
-        )}
       </header>
 
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[300px_1fr]">
@@ -467,7 +537,7 @@ export function ProjectsDashboard() {
             onChange={updateCurrent}
             onTransfer={() => transfer(selection.list, selection.index)}
             onDelete={() => remove(selection.list, selection.index)}
-            onError={(t) => flash("error", t)}
+            onError={(t) => notify({ kind: "error", text: t })}
           />
         ) : (
           <div className="grid min-h-[300px] place-items-center rounded-card border border-line bg-surface/60 p-10 text-center text-secondary">
