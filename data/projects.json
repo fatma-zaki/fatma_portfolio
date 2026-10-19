@@ -99,33 +99,6 @@
       ]
     },
     {
-      "id": "awar",
-      "category": "Operations Platform",
-      "scope": "Backend + PostgreSQL",
-      "title": "Awar",
-      "description": "Operations platform for managing staffing, projects and payroll workflows with secure and scalable architecture.",
-      "techStack": [
-        "NestJS",
-        "Prisma",
-        "PostgreSQL"
-      ],
-      "visual": "awar"
-    },
-    {
-      "id": "react-ecommerce",
-      "category": "E-Commerce",
-      "scope": "Web + API",
-      "title": "React E-Commerce",
-      "description": "Modern, responsive e-commerce platform with seamless shopping experience and secure payments.",
-      "techStack": [
-        "React",
-        "Next.js",
-        "Tailwind",
-        "Stripe"
-      ],
-      "visual": "commerce"
-    },
-    {
       "id": "qced",
       "category": "Internal Platform",
       "scope": "Web + Backend + PWA",
@@ -256,6 +229,33 @@
         }
       ],
       "liveUrl": "https://sijaf-eight.vercel.app/login"
+    },
+    {
+      "id": "awar",
+      "category": "Operations Platform",
+      "scope": "Backend + PostgreSQL",
+      "title": "Awar",
+      "description": "Operations platform for managing staffing, projects and payroll workflows with secure and scalable architecture.",
+      "techStack": [
+        "NestJS",
+        "Prisma",
+        "PostgreSQL"
+      ],
+      "visual": "awar"
+    },
+    {
+      "id": "react-ecommerce",
+      "category": "E-Commerce",
+      "scope": "Web + API",
+      "title": "React E-Commerce",
+      "description": "Modern, responsive e-commerce platform with seamless shopping experience and secure payments.",
+      "techStack": [
+        "React",
+        "Next.js",
+        "Tailwind",
+        "Stripe"
+      ],
+      "visual": "commerce"
     }
   ],
   "archivedProjects": [
