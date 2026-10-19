@@ -1,0 +1,279 @@
+{
+  "projects": [
+    {
+      "id": "taskflow",
+      "category": "Task Management",
+      "scope": "Web + Mobile + Backend",
+      "title": "TaskFlow",
+      "titleAccent": "Task",
+      "description": "A task & reminder system for teams. Managers assign work with deadlines and priorities, scheduled jobs send reminders and flag overdue tasks — and one codebase serves both a full web app and a native-feeling phone app.",
+      "techStack": [
+        "React 18",
+        "Vite",
+        "Tailwind CSS",
+        "TanStack Query",
+        "Express",
+        "MongoDB",
+        "JWT",
+        "Vercel"
+      ],
+      "shots": {
+        "desktop": {
+          "src": "/taskflow-mockup/taskflow-window.png",
+          "width": 1400,
+          "height": 688
+        },
+        "mobile": {
+          "src": "/taskflow-mockup/taskflow-phone.png",
+          "width": 380,
+          "height": 857
+        }
+      },
+      "gallery": [
+        {
+          "src": "/taskflow-mockup/taskflow-showcase.png",
+          "width": 3200,
+          "height": 2000,
+          "caption": "Web and phone, one codebase"
+        },
+        {
+          "src": "/taskflow-mockup/taskflow-desktop-dashboard.png",
+          "width": 3200,
+          "height": 1800,
+          "caption": "Dashboard"
+        },
+        {
+          "src": "/taskflow-mockup/taskflow-desktop-login.png",
+          "width": 3200,
+          "height": 1800,
+          "caption": "Sign in"
+        },
+        {
+          "src": "/taskflow-mockup/taskflow-mobile.png",
+          "width": 3200,
+          "height": 2200,
+          "caption": "Mobile app"
+        },
+        {
+          "src": "/taskflow-mockup/taskflow-stacked.png",
+          "width": 3200,
+          "height": 2200,
+          "caption": "Screens overview"
+        },
+        {
+          "src": "/taskflow-mockup/taskflow-cover-dark.png",
+          "width": 3200,
+          "height": 1800,
+          "caption": "Dark theme"
+        }
+      ],
+      "liveUrl": "https://fatma-zaki-taskflow.vercel.app/",
+      "caseStudyUrl": "https://claude.ai/artifact/E6Hn9Z3tCwHeEp4bserYLH"
+    },
+    {
+      "id": "back-of-house",
+      "category": "Mobile App",
+      "scope": "Mobile + Backend",
+      "title": "Back Of House",
+      "description": "A professional ecosystem app for the Saudi events industry, connecting companies, professionals, opportunities and events.",
+      "techStack": [
+        "Flutter",
+        "NestJS",
+        "PostgreSQL",
+        "Supabase"
+      ],
+      "image": "/BackOfHouse/boh-cover.png",
+      "gallery": [
+        {
+          "src": "/BackOfHouse/boh-cover.png",
+          "width": 1364,
+          "height": 717,
+          "caption": "App overview"
+        },
+        {
+          "src": "/BackOfHouse/boh-light-core.png",
+          "width": 1920,
+          "height": 1080,
+          "caption": "Core screens — light theme"
+        }
+      ]
+    },
+    {
+      "id": "awar",
+      "category": "Operations Platform",
+      "scope": "Backend + PostgreSQL",
+      "title": "Awar",
+      "description": "Operations platform for managing staffing, projects and payroll workflows with secure and scalable architecture.",
+      "techStack": [
+        "NestJS",
+        "Prisma",
+        "PostgreSQL"
+      ],
+      "visual": "awar"
+    },
+    {
+      "id": "react-ecommerce",
+      "category": "E-Commerce",
+      "scope": "Web + API",
+      "title": "React E-Commerce",
+      "description": "Modern, responsive e-commerce platform with seamless shopping experience and secure payments.",
+      "techStack": [
+        "React",
+        "Next.js",
+        "Tailwind",
+        "Stripe"
+      ],
+      "visual": "commerce"
+    },
+    {
+      "id": "qced",
+      "category": "Internal Platform",
+      "scope": "Web + Backend + PWA",
+      "title": "QCED",
+      "description": "Staff platform for the Qassim Chamber of Commerce — directory, departments, schedules and live messaging in one place, with role-based dashboards for Admin, HR, Managers and Employees.",
+      "techStack": [
+        "React",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "PWA",
+        "Vercel"
+      ],
+      "image": "/QCED-mockup/qced-cover.png",
+      "gallery": [
+        {
+          "src": "/QCED-mockup/qced-cover.png",
+          "width": 1070,
+          "height": 528,
+          "caption": "Overview"
+        },
+        {
+          "src": "/QCED-mockup/qced-sign-in.png",
+          "width": 1600,
+          "height": 1000,
+          "caption": "Sign in"
+        },
+        {
+          "src": "/QCED-mockup/qced-directory.png",
+          "width": 1600,
+          "height": 1540,
+          "caption": "Employee directory"
+        },
+        {
+          "src": "/QCED-mockup/qced-departments.png",
+          "width": 1600,
+          "height": 1000,
+          "caption": "Departments"
+        },
+        {
+          "src": "/QCED-mockup/qced-mobile-lineup.png",
+          "width": 1800,
+          "height": 1000,
+          "caption": "The full app, on a phone"
+        }
+      ]
+    },
+    {
+      "id": "sijaf",
+      "category": "Pricing System",
+      "scope": "Web + Mobile + PWA",
+      "title": "Sijaf",
+      "description": "A pricing system for curtain shops. Snap a photo of the window, confirm the measurements and fabrics, and get a quote priced from the shop's own supplier catalog — in under a minute, in Arabic, on desktop or phone.",
+      "techStack": [
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS",
+        "PWA",
+        "RTL / Arabic",
+        "Vercel"
+      ],
+      "shots": {
+        "desktop": {
+          "src": "/Sijaf/home.png",
+          "width": 1440,
+          "height": 960
+        },
+        "mobile": {
+          "src": "/Sijaf/mobile-measurements.png",
+          "width": 390,
+          "height": 844
+        }
+      },
+      "gallery": [
+        {
+          "src": "/Sijaf/home.png",
+          "width": 1440,
+          "height": 960,
+          "caption": "Dashboard"
+        },
+        {
+          "src": "/Sijaf/catalog-suppliers.png",
+          "width": 1440,
+          "height": 960,
+          "caption": "Price catalog — suppliers"
+        },
+        {
+          "src": "/Sijaf/appointments.png",
+          "width": 1440,
+          "height": 960,
+          "caption": "Appointments"
+        },
+        {
+          "src": "/Sijaf/reports.png",
+          "width": 1440,
+          "height": 960,
+          "caption": "Reports"
+        },
+        {
+          "src": "/Sijaf/login.png",
+          "width": 1440,
+          "height": 960,
+          "caption": "Sign in"
+        },
+        {
+          "src": "/Sijaf/mobile-home.png",
+          "width": 390,
+          "height": 844,
+          "caption": "Mobile — home"
+        },
+        {
+          "src": "/Sijaf/mobile-measurements.png",
+          "width": 390,
+          "height": 844,
+          "caption": "Mobile — measurements"
+        },
+        {
+          "src": "/Sijaf/mobile-pricing.png",
+          "width": 390,
+          "height": 844,
+          "caption": "Mobile — pricing"
+        },
+        {
+          "src": "/Sijaf/mobile-login.png",
+          "width": 390,
+          "height": 844,
+          "caption": "Mobile — sign in"
+        }
+      ],
+      "liveUrl": "https://sijaf-eight.vercel.app/login"
+    }
+  ],
+  "archivedProjects": [
+    {
+      "id": "golink",
+      "category": "SaaS Platform",
+      "scope": "Web + Backend + Cloud",
+      "title": "GoLink",
+      "titleAccent": "Go",
+      "description": "Multi-tenant event management platform for the Saudi market, handling registration, accreditation, ticketing and access control.",
+      "techStack": [
+        "TypeScript",
+        "React",
+        "Next.js",
+        "Node.js",
+        "MongoDB"
+      ],
+      "visual": "golink"
+    }
+  ]
+}

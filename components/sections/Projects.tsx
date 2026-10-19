@@ -1,10 +1,12 @@
 "use client";
 
+import { useCallback, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Images } from "lucide-react";
 import { EngineeredHeading } from "@/components/ui/EngineeredHeading";
 import { GlassCard } from "@/components/ui/GlassCard";
+import { ProjectGallery } from "@/components/ProjectGallery";
 import { ProjectsBackdrop } from "@/components/brand/ProjectsBackdrop";
 import { ProjectMockup, ShotComposition } from "@/components/brand/ProjectVisuals";
 import { moreProjectsUrl, projectNumber, projects, type Project } from "@/data/projects";
@@ -21,6 +23,9 @@ import { cn } from "@/lib/utils";
  * rules mark the section's tiers, and each card carries its own isolated
  * trace and nodes. Nothing is drawn from one project to another. The grid
  * takes any number of projects — add entries in `data/projects.ts`.
+ *
+ * A card with a `gallery` opens it in a lightbox when clicked anywhere but
+ * its links; the visual carries a "View gallery" button for keyboard users.
  */
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -320,7 +325,39 @@ function StageTruss() {
   );
 }
 
-function FeaturedProject({ project }: { project: Project }) {
+/** Opens the gallery on a card click, unless the click was on one of its links. */
+function cardClick(project: Project, onOpen: () => void) {
+  if (!project.gallery?.length) return undefined;
+  return (e: MouseEvent) => {
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    onOpen();
+  };
+}
+
+/** Sits over a card's visual: the keyboard way in, and a hover cue. */
+function GalleryTrigger({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  const count = project.gallery?.length;
+  if (!count) return null;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`View ${project.title} gallery, ${count} screens`}
+      className="absolute inset-0 z-10 flex items-end justify-end p-3 sm:p-4 focus-visible:outline-none group/gal"
+    >
+      <span
+        className="inline-flex items-center gap-2 rounded-[3px] border border-gold/40 bg-abyss/85 px-3 py-1.5 font-tech text-[9px] uppercase tracking-[0.22em] text-gold-ink backdrop-blur
+                   opacity-0 translate-y-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0
+                   group-focus-visible/gal:opacity-100 group-focus-visible/gal:translate-y-0 group-focus-visible/gal:shadow-focus-gold"
+      >
+        <Images size={12} aria-hidden="true" />
+        View gallery · {count}
+      </span>
+    </button>
+  );
+}
+
+function FeaturedProject({ project, onOpen }: { project: Project; onOpen: () => void }) {
   const reduce = useReducedMotion();
   return (
     <motion.article
@@ -328,7 +365,8 @@ function FeaturedProject({ project }: { project: Project }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.8, ease: EASE }}
-      className="group"
+      onClick={cardClick(project, onOpen)}
+      className={cn("group", project.gallery?.length && "cursor-pointer")}
     >
       <GlassCard cut={24} tilt={1.4} doubleFrame>
         <div className="grid lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
@@ -370,6 +408,7 @@ function FeaturedProject({ project }: { project: Project }) {
             <div className="absolute inset-[7%] sm:inset-[8%] transition-transform duration-700 ease-brand group-hover:scale-[1.015]">
               <ProjectVisual project={project} sizes="(max-width: 1024px) 100vw, 640px" />
             </div>
+            <GalleryTrigger project={project} onOpen={onOpen} />
           </div>
         </div>
       </GlassCard>
@@ -377,7 +416,7 @@ function FeaturedProject({ project }: { project: Project }) {
   );
 }
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
   const reduce = useReducedMotion();
   return (
     <motion.article
@@ -386,7 +425,8 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       viewport={{ once: true, margin: "-60px" }}
       // stagger within a row only, so long lists don't reveal ever later
       transition={{ duration: 0.7, delay: 0.1 + (index % 3) * 0.12, ease: EASE }}
-      className="group h-full"
+      onClick={cardClick(project, onOpen)}
+      className={cn("group h-full", project.gallery?.length && "cursor-pointer")}
     >
       <GlassCard cut={16} tilt={3} className="h-full">
         <div className="flex h-full flex-col">
@@ -424,6 +464,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
                 <ProjectVisual project={project} sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 360px" />
               </div>
             </div>
+            <GalleryTrigger project={project} onOpen={onOpen} />
           </div>
         </div>
       </GlassCard>
@@ -467,6 +508,8 @@ function MoreProjects() {
 
 export function Projects() {
   const [featured, ...collection] = projects;
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const closeGallery = useCallback(() => setOpenIndex(null), []);
 
   return (
     <section
@@ -488,7 +531,7 @@ export function Projects() {
           <div className="mt-16">
             <TierLabel label="Featured project" meta={projectNumber(0)} />
             <div className="mt-6">
-              <FeaturedProject project={featured} />
+              <FeaturedProject project={featured} onOpen={() => setOpenIndex(0)} />
             </div>
           </div>
         )}
@@ -501,7 +544,7 @@ export function Projects() {
             />
             <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {collection.map((project, i) => (
-                <ProjectCard key={project.id} project={project} index={i} />
+                <ProjectCard key={project.id} project={project} index={i} onOpen={() => setOpenIndex(i + 1)} />
               ))}
             </div>
           </div>
@@ -511,6 +554,12 @@ export function Projects() {
           <MoreProjects />
         </div>
       </div>
+
+      <ProjectGallery
+        project={openIndex === null ? null : projects[openIndex]}
+        num={openIndex === null ? undefined : projectNumber(openIndex)}
+        onClose={closeGallery}
+      />
     </section>
   );
 }
