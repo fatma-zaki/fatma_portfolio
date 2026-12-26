@@ -1,6 +1,67 @@
 {
   "projects": [
     {
+      "id": "ptera",
+      "category": "Education - Booking",
+      "scope": "web - Backend",
+      "title": "PTEra",
+      "titleAccent": "PTE",
+      "description": "PTE Era – Online Learning & Booking Platform\n\nPTE Era is a full-stack educational platform designed to help students prepare for the PTE Academic exam through a seamless digital learning and booking experience.\n\nThe platform enables students to explore courses, book and reschedule sessions, make secure online payments, and manage their bookings through a personalized dashboard.\n\nKey Features:\n- Bilingual interface (Arabic and English) with full RTL and LTR support.\n- Course management and session booking system.\n- Secure Stripe payment integration and discount coupons.\n- Automated PDF invoice generation and email delivery.\n- Student dashboard for managing bookings.\n- Admin dashboard for managing courses, bookings, and payments.\n- Responsive design across desktop, tablet, and mobile devices.\n\nThe project focuses on delivering an intuitive user experience, streamlined booking workflows, and seamless localization for both Arabic and English-speaking users.",
+      "techStack": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Node.js",
+        "MongoDB",
+        "Stripe"
+      ],
+      "shots": {
+        "desktop": {
+          "src": "/ptera/01-cover.png",
+          "width": 1600,
+          "height": 1200
+        },
+        "mobile": {
+          "src": "/ptera/07-mobile.png",
+          "width": 1600,
+          "height": 1200
+        }
+      },
+      "gallery": [
+        {
+          "src": "/ptera/03-website.png",
+          "width": 1600,
+          "height": 1200,
+          "caption": "03 website"
+        },
+        {
+          "src": "/ptera/04-student-dashboard.png",
+          "width": 1600,
+          "height": 1200,
+          "caption": "04 student dashboard"
+        },
+        {
+          "src": "/ptera/05-booking-payment.png",
+          "width": 1600,
+          "height": 1200,
+          "caption": "05 booking payment"
+        },
+        {
+          "src": "/ptera/06-admin-panel.png",
+          "width": 1600,
+          "height": 1200,
+          "caption": "06 admin panel"
+        },
+        {
+          "src": "/ptera/07-mobile-2.png",
+          "width": 1600,
+          "height": 1200,
+          "caption": "07 mobile"
+        }
+      ],
+      "liveUrl": "https://pteera.vercel.app/"
+    },
+    {
       "id": "taskflow",
       "category": "Task Management",
       "scope": "Web + Mobile + Backend",
@@ -256,67 +317,6 @@
         "Stripe"
       ],
       "visual": "commerce"
-    },
-    {
-      "id": "ptera",
-      "category": "Education - Booking",
-      "scope": "web - Backend",
-      "title": "PTEra",
-      "titleAccent": "PTE",
-      "description": "PTE Era – Online Learning & Booking Platform\n\nPTE Era is a full-stack educational platform designed to help students prepare for the PTE Academic exam through a seamless digital learning and booking experience.\n\nThe platform enables students to explore courses, book and reschedule sessions, make secure online payments, and manage their bookings through a personalized dashboard.\n\nKey Features:\n- Bilingual interface (Arabic and English) with full RTL and LTR support.\n- Course management and session booking system.\n- Secure Stripe payment integration and discount coupons.\n- Automated PDF invoice generation and email delivery.\n- Student dashboard for managing bookings.\n- Admin dashboard for managing courses, bookings, and payments.\n- Responsive design across desktop, tablet, and mobile devices.\n\nThe project focuses on delivering an intuitive user experience, streamlined booking workflows, and seamless localization for both Arabic and English-speaking users.",
-      "techStack": [
-        "React",
-        "TypeScript",
-        "Tailwind CSS",
-        "Node.js",
-        "MongoDB",
-        "Stripe"
-      ],
-      "shots": {
-        "desktop": {
-          "src": "/ptera/01-cover.png",
-          "width": 1600,
-          "height": 1200
-        },
-        "mobile": {
-          "src": "/ptera/07-mobile.png",
-          "width": 1600,
-          "height": 1200
-        }
-      },
-      "gallery": [
-        {
-          "src": "/ptera/03-website.png",
-          "width": 1600,
-          "height": 1200,
-          "caption": "03 website"
-        },
-        {
-          "src": "/ptera/04-student-dashboard.png",
-          "width": 1600,
-          "height": 1200,
-          "caption": "04 student dashboard"
-        },
-        {
-          "src": "/ptera/05-booking-payment.png",
-          "width": 1600,
-          "height": 1200,
-          "caption": "05 booking payment"
-        },
-        {
-          "src": "/ptera/06-admin-panel.png",
-          "width": 1600,
-          "height": 1200,
-          "caption": "06 admin panel"
-        },
-        {
-          "src": "/ptera/07-mobile-2.png",
-          "width": 1600,
-          "height": 1200,
-          "caption": "07 mobile"
-        }
-      ],
-      "liveUrl": "https://pteera.vercel.app/"
     }
   ],
   "archivedProjects": [
